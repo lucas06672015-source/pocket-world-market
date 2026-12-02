@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as PublicarRouteImport } from './routes/publicar'
 import { Route as AppsIdRouteImport } from './routes/apps.$id'
+import { Route as EditarIdRouteImport } from './routes/editar.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const AppsIdRoute = AppsIdRouteImport.update({
   path: '/apps/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditarIdRoute = EditarIdRouteImport.update({
+  id: '/editar/$id',
+  path: '/editar/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/publicar': typeof PublicarRoute
   '/apps/$id': typeof AppsIdRoute
+  '/editar/$id': typeof EditarIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/publicar': typeof PublicarRoute
   '/apps/$id': typeof AppsIdRoute
+  '/editar/$id': typeof EditarIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,14 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/publicar': typeof PublicarRoute
   '/apps/$id': typeof AppsIdRoute
+  '/editar/$id': typeof EditarIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/entrar' | '/publicar' | '/apps/$id'
+  fullPaths: '/' | '/entrar' | '/publicar' | '/apps/$id' | '/editar/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/entrar' | '/publicar' | '/apps/$id'
-  id: '__root__' | '/' | '/entrar' | '/publicar' | '/apps/$id'
+  to: '/' | '/entrar' | '/publicar' | '/apps/$id' | '/editar/$id'
+  id: '__root__' | '/' | '/entrar' | '/publicar' | '/apps/$id' | '/editar/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +76,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   PublicarRoute: typeof PublicarRoute
   AppsIdRoute: typeof AppsIdRoute
+  EditarIdRoute: typeof EditarIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editar/$id': {
+      id: '/editar/$id'
+      path: '/editar/$id'
+      fullPath: '/editar/$id'
+      preLoaderRoute: typeof EditarIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   PublicarRoute: PublicarRoute,
   AppsIdRoute: AppsIdRoute,
+  EditarIdRoute: EditarIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Download, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { appDetailQuery, formatSize } from "@/lib/apps";
 import { AppIcon } from "@/components/AppIcon";
@@ -116,9 +116,14 @@ function AppPage() {
         Arquivos são enviados pela comunidade. Só instale apps de quem você confia.
       </p>
       {user !== null && user.id === app.owner_id ? (
-        <Button variant="outline" className="mt-6 text-destructive" onClick={() => { void remove(); }}>
+        <div className="mt-6 flex flex-wrap gap-2">
+        <Button asChild>
+          <Link to="/editar/$id" params={{ id: app.id }}><Pencil /> Atualizar / mudar nome</Link>
+        </Button>
+        <Button variant="outline" className="text-destructive" onClick={() => { void remove(); }}>
           <Trash2 /> Remover meu app
         </Button>
+        </div>
       ) : null}
     </main>
   );
