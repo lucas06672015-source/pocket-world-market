@@ -29,6 +29,20 @@
       "when": 1796187626509,
       "tag": "0003_restrict_storage_reads_to_owned_or_published_apps",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796188398646,
+      "tag": "0004_developer_accounts_and_verified_downloads",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796188648094,
+      "tag": "0005_index_download_history_and_enrollment",
+      "breakpoints": true
     }
   ]
 }

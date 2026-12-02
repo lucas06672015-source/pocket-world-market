@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_downloads: {
+        Row: {
+          app_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_downloads_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       apps: {
         Row: {
           category: string
@@ -57,6 +84,25 @@ export type Database = {
           owner_id?: string
           title?: string
           version?: string
+        }
+        Relationships: []
+      }
+      developer_accounts: {
+        Row: {
+          created_at: string
+          email: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -105,6 +151,10 @@ export type Database = {
     Functions: {
       exchange_points: { Args: Record<PropertyKey, never>; Returns: number }
       increment_downloads: { Args: { _app_id: string }; Returns: undefined }
+      record_verified_download: {
+        Args: { _app_id: string; _user_id: string }
+        Returns: number
+      }
       reward_download: { Args: { _app_id: string }; Returns: number }
     }
     Enums: {

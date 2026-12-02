@@ -7,6 +7,7 @@ import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { appDetailQuery, CATEGORIES, formatSize } from "@/lib/apps";
+import { fileContentType, MAX_FILE_BYTES, safeFileName } from "@/lib/files";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,10 +36,6 @@ export const Route = createFileRoute("/editar/$id")({
   errorComponent: () => <p className="p-8 text-center">Não foi possível carregar este app.</p>,
   notFoundComponent: () => <p className="p-8 text-center">App não encontrado.</p>,
 });
-
-function safeName(name: string): string {
-  return name.replaceAll(/[^a-zA-Z0-9._-]/gu, "_");
-}
 
 function EditPage() {
   const { id } = Route.useParams();
@@ -71,6 +68,10 @@ function EditPage() {
       toast.error("Dê um nome ao app.");
       return;
     }
+    if (file !== null && file.size > MAX_FILE_BYTES) {
+      toast.error("O arquivo pode ter até 500 MB.");
+      return;
+    }
     setSaving(true);
     const changes: TablesUpdate<"apps"> = {
       title: title.trim(),
@@ -79,9 +80,9 @@ function EditPage() {
       version: version.trim() === "" ? app.version : version.trim(),
     };
     if (file !== null) {
-      const path = `${user.id}/${Date.now()}-${safeName(file.name)}`;
+      const path = `${user.id}/${Date.now()}-${safeFileName(file.name)}`;
       const up = await supabase.storage.from("app-files").upload(path, file, {
-        contentType: file.type === "" ? "application/vnd.android.package-archive" : file.type,
+        contentType: fileContentType(file.name, file.type),
       });
       if (up.error !== null) {
         setSaving(false);

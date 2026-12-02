@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Wallet } from "@/components/Wallet";
+import { useServerFn } from "@tanstack/react-start";
+import { startAppDownload } from "@/lib/downloads.functions";
+import { isAndroidPackage } from "@/lib/files";
 
 export const Route = createFileRoute("/apps/$id")({
   loader: async ({ context, params }) => {
@@ -49,6 +52,7 @@ function AppPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const beginDownload = useServerFn(startAppDownload);
 
   if (app === null) {
     return null;
@@ -56,32 +60,28 @@ function AppPage() {
 
   const download = async () => {
     setBusy(true);
-    const { data, error } = await supabase.storage
-      .from("app-files")
-      .createSignedUrl(app.file_path, 600, { download: app.file_name });
-    if (error !== null) {
-      setBusy(false);
-      toast.error("Não foi possível baixar o arquivo.");
-      return;
-    }
-    const link = document.createElement("a");
-    link.href = data.signedUrl;
-    link.download = app.file_name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    await supabase.rpc("increment_downloads", { _app_id: app.id });
-    if (user !== null) {
-      const reward = await supabase.rpc("reward_download", { _app_id: app.id });
-      if (reward.error !== null) {
-        toast.error("Download iniciado, mas os pontos não puderam ser registrados.");
-      } else if (reward.data > 0) {
-        toast.success(`Download iniciado: +${reward.data} pontos!`);
+    try {
+      const data = await beginDownload({ data: { appId: app.id } });
+      const link = document.createElement("a");
+      link.href = data.signedUrl;
+      link.download = data.fileName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      if (data.points > 0) {
+        toast.success(`Download iniciado: +${data.points} pontos!`);
+      }
+      if (!data.historySaved) {
+        toast.error("Download iniciado, mas o histórico não pôde ser salvo.");
       }
       void qc.invalidateQueries({ queryKey: ["wallet"] });
+      void qc.invalidateQueries({ queryKey: ["download-history"] });
+      void qc.invalidateQueries({ queryKey: ["apps"] });
+    } catch {
+      toast.error("Não foi possível baixar o arquivo.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
-    void qc.invalidateQueries({ queryKey: ["apps"] });
   };
 
   const remove = async () => {
@@ -121,10 +121,10 @@ function AppPage() {
         <div className="p-3"><dt className="text-xs text-muted-foreground">Downloads</dt><dd className="font-semibold">{app.downloads}</dd></div>
       </dl>
       <Button size="lg" className="mt-6 h-12 w-full text-base" disabled={busy} onClick={() => { void download(); }}>
-        <Download /> INSTALAR
+        <Download /> {isAndroidPackage(app.file_name) ? "INSTALAR" : "BAIXAR ARQUIVO"}
       </Button>
       <p className="mt-2 text-center text-xs text-muted-foreground">{app.file_name}</p>
-      <p className="mt-2 text-center text-xs text-muted-foreground">O arquivo será baixado. A instalação é confirmada no seu aparelho; APKs são para Android.</p>
+      <p className="mt-2 text-center text-xs text-muted-foreground">{isAndroidPackage(app.file_name) ? "O arquivo será baixado. A instalação é confirmada no seu aparelho; APKs são para Android." : "Arquivo original, sem conversão para APK."}</p>
       <div className="mt-6"><Wallet /></div>
       <section className="mt-8">
         <h2 className="mb-2 font-semibold">Sobre</h2>

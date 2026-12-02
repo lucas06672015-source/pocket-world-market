@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Upload, LogOut } from "lucide-react";
+import { Settings } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export function SiteHeader(): React.JSX.Element {
@@ -13,27 +12,16 @@ export function SiteHeader(): React.JSX.Element {
           Lojinha <span className="text-primary">global</span>
         </Link>
         <div className="flex items-center gap-2">
-          <Button asChild size="sm">
-            <Link to="/publicar">
-              <Upload /> Publicar
+          <Button asChild size="icon" variant="ghost">
+            <Link to="/configuracoes" aria-label="Configurações" title="Configurações">
+              <Settings />
             </Link>
           </Button>
           {user === null ? (
             <Button asChild size="sm" variant="outline">
               <Link to="/entrar">Entrar</Link>
             </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label="Sair"
-              onClick={() => {
-                void supabase.auth.signOut();
-              }}
-            >
-              <LogOut />
-            </Button>
-          )}
+          ) : null}
         </div>
       </div>
     </header>

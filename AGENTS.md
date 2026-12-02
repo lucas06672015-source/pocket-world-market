@@ -56,6 +56,8 @@ them unused.
 ## App: Lojinha de apps global
 - Storage buckets `app-files` and `app-icons` are private (workspace blocks public buckets); read via signed URLs, uploads go under `<user_id>/` folder. Why: storage RLS keys ownership off the first path segment.
 - Storage reads allow the uploader or an exact bucket/path reference from an app owned by that uploader; unreferenced uploads remain private. Why: public installation must not expose unpublished files or cross-owner references.
-- Download counts go through the `increment_downloads` security-definer RPC. Why: visitors can't update `apps` rows directly.
+- Download links are issued by a public server function validating a published app and an optional account token; server-only SQL records one download per account/app, excluding self-downloads from counts. Why: browsers cannot edit counters, award rewards directly, or inflate counts by repeating downloads.
+- Free publisher enrollment is stored in an owner-readable developer account with the authenticated email, and required by app INSERT policies. Why: the settings enrollment flow is enforced beyond the interface.
+- Download history records file-download initiation, not installed device packages; arbitrary uploads retain their original bytes and type. Why: browsers cannot confirm device installation or universally convert projects to Android applications.
 - Wallet balances are read-owner-only; authenticated SQL RPCs handle rewards and exchanges atomically, with a unique user/app reward record. Why: clients cannot edit balances or earn repeatedly from the same app.
 - Reward download initiation, not device installation; browser downloads cannot confirm Android installation. Why: the web app has no access to the device package manager.

@@ -96,4 +96,51 @@ describe.skipIf(token === undefined)("Storage access for published apps", () => 
     expect(publishedIcon.error).toBeNull();
     expect(publishedIcon.data?.signedUrl).toContain("/object/sign/");
   });
+
+  it("prevents the publisher from choosing a download count", async () => {
+    if (appId === null) {
+      throw new Error("A published fixture is required.");
+    }
+    const update = await owner.from("apps").update({ downloads: 999 }).eq("id", appId);
+    expect(update.error).not.toBeNull();
+    const app = await owner.from("apps").select("downloads").eq("id", appId).single();
+    expect(app.error).toBeNull();
+    expect(app.data?.downloads).toBe(0);
+  });
+
+  it("prevents bypassing the counter through direct calls", async () => {
+    if (appId === null) {
+      throw new Error("A published fixture is required.");
+    }
+    const results = await Promise.all([
+      visitor.rpc("increment_downloads", { _app_id: appId }),
+      owner.rpc("increment_downloads", { _app_id: appId }),
+      owner.rpc("record_verified_download", { _app_id: appId, _user_id: userId }),
+      owner.rpc("reward_download", { _app_id: appId }),
+    ]);
+    for (const result of results) {
+      expect(result.error).not.toBeNull();
+    }
+  });
+
+  it("prevents a publisher from setting the count on a new app", async () => {
+    const result = await owner.from("apps").insert({
+      owner_id: userId, title: "Forbidden count fixture", file_path: path,
+      file_name: "fixture.png", downloads: 999,
+    });
+    expect(result.error).not.toBeNull();
+  });
+
+  it("does not expose another account's download history", async () => {
+    const result = await owner.from("app_downloads").select("app_id").eq("user_id", crypto.randomUUID());
+    expect(result.error).toBeNull();
+    expect(result.data).toEqual([]);
+  });
+
+  it("rejects developer enrollment on behalf of another account", async () => {
+    const result = await owner.from("developer_accounts").insert({
+      user_id: crypto.randomUUID(), email: "wrong-account@example.com",
+    });
+    expect(result.error).not.toBeNull();
+  });
 });

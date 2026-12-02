@@ -1,11 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FileUp, ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, formatSize } from "@/lib/apps";
+import { developerAccountQuery } from "@/lib/account";
+import { fileContentType, MAX_FILE_BYTES, safeFileName } from "@/lib/files";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,12 +27,9 @@ export const Route = createFileRoute("/publicar")({
   component: Publish,
 });
 
-function safeName(name: string): string {
-  return name.replaceAll(/[^a-zA-Z0-9._-]/gu, "_");
-}
-
 function Publish() {
   const { user, loading } = useAuth();
+  const developer = useQuery({ ...developerAccountQuery(user?.id ?? ""), enabled: user !== null });
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
@@ -55,6 +54,12 @@ function Publish() {
       </main>
     );
   }
+  if (developer.isPending) {
+    return <main className="p-8 text-center text-muted-foreground">Carregando…</main>;
+  }
+  if (developer.isError || developer.data === null) {
+    return <main className="mx-auto max-w-md px-4 py-12"><h1 className="font-display text-2xl font-bold">Conta de desenvolvedor grátis</h1><Button asChild className="mt-6"><Link to="/configuracoes">Ir para Configurações</Link></Button></main>;
+  }
 
   const submit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -62,11 +67,15 @@ function Publish() {
       toast.error("Escolha um arquivo e dê um nome ao app.");
       return;
     }
+    if (file.size > MAX_FILE_BYTES) {
+      toast.error("O arquivo pode ter até 500 MB.");
+      return;
+    }
     setSaving(true);
     const stamp = Date.now();
-    const filePath = `${user.id}/${stamp}-${safeName(file.name)}`;
+    const filePath = `${user.id}/${stamp}-${safeFileName(file.name)}`;
     const up = await supabase.storage.from("app-files").upload(filePath, file, {
-      contentType: file.type === "" ? "application/vnd.android.package-archive" : file.type,
+      contentType: fileContentType(file.name, file.type),
     });
     if (up.error !== null) {
       setSaving(false);
@@ -75,7 +84,7 @@ function Publish() {
     }
     let iconPath: string | null = null;
     if (icon !== null) {
-      const p = `${user.id}/${stamp}-${safeName(icon.name)}`;
+      const p = `${user.id}/${stamp}-${safeFileName(icon.name)}`;
       const r = await supabase.storage.from("app-icons").upload(p, icon);
       if (r.error === null) {
         iconPath = p;
@@ -98,6 +107,10 @@ function Publish() {
       .single();
     setSaving(false);
     if (error !== null) {
+      await supabase.storage.from("app-files").remove([filePath]);
+      if (iconPath !== null) {
+        await supabase.storage.from("app-icons").remove([iconPath]);
+      }
       toast.error("Não foi possível publicar.");
       return;
     }
@@ -110,6 +123,7 @@ function Publish() {
     <main className="mx-auto max-w-xl px-4 py-8">
       <h1 className="font-display text-3xl font-bold">Publicar jogo</h1>
       <p className="mt-1 text-muted-foreground">Escolha o APK ou arquivo que já está no seu celular.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Arquivos são mantidos no formato original. Projetos Roblox não são APKs.</p>
       <form onSubmit={(e) => { void submit(e); }} className="mt-6 space-y-5">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-primary/50 bg-card p-8 text-center hover:border-primary">
           <FileUp className="size-8 text-primary" />
