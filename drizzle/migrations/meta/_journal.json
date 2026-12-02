@@ -22,6 +22,13 @@
       "when": 1796187016020,
       "tag": "0002_rewards_wallets",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796187626509,
+      "tag": "0003_restrict_storage_reads_to_owned_or_published_apps",
+      "breakpoints": true
     }
   ]
 }
