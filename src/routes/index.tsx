@@ -5,6 +5,8 @@ import { Download, Search } from "lucide-react";
 import { appsListQuery, CATEGORIES } from "@/lib/apps";
 import { AppIcon } from "@/components/AppIcon";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Wallet } from "@/components/Wallet";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,6 +60,8 @@ function Index() {
         </div>
       </section>
 
+      <Wallet />
+
       <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
         {["Todos", ...CATEGORIES].map((c) => (
           <button
@@ -101,6 +105,9 @@ function Index() {
                   </p>
                 </div>
               </Link>
+              <Button asChild variant="outline" className="mt-2 w-full">
+                <Link to="/apps/$id" params={{ id: a.id }}><Download /> INSTALAR</Link>
+              </Button>
             </li>
           ))}
         </ul>

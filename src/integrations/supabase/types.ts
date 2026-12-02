@@ -60,12 +60,52 @@ export type Database = {
         }
         Relationships: []
       }
+      download_rewards: {
+        Row: {
+          app_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallets: {
+        Row: {
+          credits: number
+          points: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credits?: number
+          points?: number
+          user_id: string
+        }
+        Update: {
+          credits?: number
+          points?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      exchange_points: { Args: Record<PropertyKey, never>; Returns: number }
       increment_downloads: { Args: { _app_id: string }; Returns: undefined }
+      reward_download: { Args: { _app_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

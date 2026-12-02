@@ -8,6 +8,7 @@ import { AppIcon } from "@/components/AppIcon";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { Wallet } from "@/components/Wallet";
 
 export const Route = createFileRoute("/apps/$id")({
   loader: async ({ context, params }) => {
@@ -58,13 +59,28 @@ function AppPage() {
     const { data, error } = await supabase.storage
       .from("app-files")
       .createSignedUrl(app.file_path, 600, { download: app.file_name });
-    setBusy(false);
     if (error !== null) {
+      setBusy(false);
       toast.error("Não foi possível baixar o arquivo.");
       return;
     }
-    void supabase.rpc("increment_downloads", { _app_id: app.id });
-    window.location.href = data.signedUrl;
+    const link = document.createElement("a");
+    link.href = data.signedUrl;
+    link.download = app.file_name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    await supabase.rpc("increment_downloads", { _app_id: app.id });
+    if (user !== null) {
+      const reward = await supabase.rpc("reward_download", { _app_id: app.id });
+      if (reward.error !== null) {
+        toast.error("Download iniciado, mas os pontos não puderam ser registrados.");
+      } else if (reward.data > 0) {
+        toast.success(`Download iniciado: +${reward.data} pontos!`);
+      }
+      void qc.invalidateQueries({ queryKey: ["wallet"] });
+    }
+    setBusy(false);
     void qc.invalidateQueries({ queryKey: ["apps"] });
   };
 
@@ -105,15 +121,17 @@ function AppPage() {
         <div className="p-3"><dt className="text-xs text-muted-foreground">Downloads</dt><dd className="font-semibold">{app.downloads}</dd></div>
       </dl>
       <Button size="lg" className="mt-6 h-12 w-full text-base" disabled={busy} onClick={() => { void download(); }}>
-        <Download /> Baixar
+        <Download /> INSTALAR
       </Button>
       <p className="mt-2 text-center text-xs text-muted-foreground">{app.file_name}</p>
+      <p className="mt-2 text-center text-xs text-muted-foreground">O arquivo será baixado. A instalação é confirmada no seu aparelho; APKs são para Android.</p>
+      <div className="mt-6"><Wallet /></div>
       <section className="mt-8">
         <h2 className="mb-2 font-semibold">Sobre</h2>
         <p className="whitespace-pre-wrap text-muted-foreground">{app.description === "" ? "Sem descrição." : app.description}</p>
       </section>
       <p className="mt-8 rounded-2xl bg-secondary p-4 text-xs text-muted-foreground">
-        Arquivos são enviados pela comunidade. Só instale apps de quem você confia.
+        Verificação de vírus: não realizada. Arquivos são enviados pela comunidade; não há garantia de segurança. Só instale apps de quem você confia.
       </p>
       {user !== null && user.id === app.owner_id ? (
         <div className="mt-6 flex flex-wrap gap-2">

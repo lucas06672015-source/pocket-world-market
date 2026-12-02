@@ -56,3 +56,5 @@ them unused.
 ## App: Lojinha de apps global
 - Storage buckets `app-files` and `app-icons` are private (workspace blocks public buckets); read via signed URLs, uploads go under `<user_id>/` folder. Why: storage RLS keys ownership off the first path segment.
 - Download counts go through the `increment_downloads` security-definer RPC. Why: visitors can't update `apps` rows directly.
+- Wallet balances are read-owner-only; authenticated SQL RPCs handle rewards and exchanges atomically, with a unique user/app reward record. Why: clients cannot edit balances or earn repeatedly from the same app.
+- Reward download initiation, not device installation; browser downloads cannot confirm Android installation. Why: the web app has no access to the device package manager.
