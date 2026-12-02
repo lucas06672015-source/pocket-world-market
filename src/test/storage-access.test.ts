@@ -7,8 +7,8 @@ import type { Database } from "@/integrations/supabase/types";
 const token = process.env["STORAGE_TEST_ACCESS_TOKEN"];
 
 describe.skipIf(token === undefined)("Storage access for published apps", () => {
-  const url = z.url().parse(import.meta.env.VITE_SUPABASE_URL);
-  const key = z.string().min(1).parse(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+  const url = z.url().parse(import.meta.env["VITE_SUPABASE_URL"]);
+  const key = z.string().min(1).parse(import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]);
   const visitor = createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, storageKey: "storage-test-visitor" },
   });
