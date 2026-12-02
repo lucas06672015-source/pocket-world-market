@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { canExchangePoints } from "@/lib/rewards";
 
-export function Wallet(): React.JSX.Element {
+export function Wallet(): React.JSX.Element | null {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const wallet = useQuery({
