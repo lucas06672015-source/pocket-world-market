@@ -1,0 +1,125 @@
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, Download, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { appDetailQuery, formatSize } from "@/lib/apps";
+import { AppIcon } from "@/components/AppIcon";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+
+export const Route = createFileRoute("/apps/$id")({
+  loader: async ({ context, params }) => {
+    const app = await context.queryClient.ensureQueryData(appDetailQuery(params.id));
+    if (app === null) {
+      throw notFound();
+    }
+    return { title: app.title, description: app.description };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData === undefined ? "App — Lojinha de apps global" : `${loaderData.title} — Lojinha de apps global`;
+    const description = loaderData === undefined ? "App na Lojinha de apps global" : loaderData.description.slice(0, 150);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
+  component: AppPage,
+  errorComponent: () => <p className="p-8 text-center">Não foi possível carregar este app.</p>,
+  notFoundComponent: () => (
+    <div className="p-8 text-center">
+      <p>App não encontrado.</p>
+      <Link to="/" className="text-primary underline">Voltar à loja</Link>
+    </div>
+  ),
+});
+
+function AppPage() {
+  const { id } = Route.useParams();
+  const { data: app } = useSuspenseQuery(appDetailQuery(id));
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+
+  if (app === null) {
+    return null;
+  }
+
+  const download = async () => {
+    setBusy(true);
+    const { data, error } = await supabase.storage
+      .from("app-files")
+      .createSignedUrl(app.file_path, 600, { download: app.file_name });
+    setBusy(false);
+    if (error !== null) {
+      toast.error("Não foi possível baixar o arquivo.");
+      return;
+    }
+    void supabase.rpc("increment_downloads", { _app_id: app.id });
+    window.location.href = data.signedUrl;
+    void qc.invalidateQueries({ queryKey: ["apps"] });
+  };
+
+  const remove = async () => {
+    if (!window.confirm("Remover este app da loja?")) {
+      return;
+    }
+    const paths = [app.file_path];
+    await supabase.storage.from("app-files").remove(paths);
+    if (app.icon_path !== null) {
+      await supabase.storage.from("app-icons").remove([app.icon_path]);
+    }
+    const { error } = await supabase.from("apps").delete().eq("id", app.id);
+    if (error !== null) {
+      toast.error("Não foi possível remover.");
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["apps"] });
+    toast.success("App removido");
+    void navigate({ to: "/" });
+  };
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-8">
+      <Link to="/" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> Loja
+      </Link>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <AppIcon url={app.iconUrl} title={app.title} size={112} />
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-bold">{app.title}</h1>
+          <p className="text-muted-foreground">{app.category}</p>
+        </div>
+      </div>
+      <dl className="mt-6 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border text-center">
+        <div className="p-3"><dt className="text-xs text-muted-foreground">Versão</dt><dd className="font-semibold">{app.version}</dd></div>
+        <div className="p-3"><dt className="text-xs text-muted-foreground">Tamanho</dt><dd className="font-semibold">{formatSize(app.file_size)}</dd></div>
+        <div className="p-3"><dt className="text-xs text-muted-foreground">Downloads</dt><dd className="font-semibold">{app.downloads}</dd></div>
+      </dl>
+      <Button size="lg" className="mt-6 h-12 w-full text-base" disabled={busy} onClick={() => { void download(); }}>
+        <Download /> Baixar
+      </Button>
+      <p className="mt-2 text-center text-xs text-muted-foreground">{app.file_name}</p>
+      <section className="mt-8">
+        <h2 className="mb-2 font-semibold">Sobre</h2>
+        <p className="whitespace-pre-wrap text-muted-foreground">{app.description === "" ? "Sem descrição." : app.description}</p>
+      </section>
+      <p className="mt-8 rounded-2xl bg-secondary p-4 text-xs text-muted-foreground">
+        Arquivos são enviados pela comunidade. Só instale apps de quem você confia.
+      </p>
+      {user !== null && user.id === app.owner_id ? (
+        <Button variant="outline" className="mt-6 text-destructive" onClick={() => { void remove(); }}>
+          <Trash2 /> Remover meu app
+        </Button>
+      ) : null}
+    </main>
+  );
+}

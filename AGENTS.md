@@ -52,3 +52,7 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## App: Lojinha de apps global
+- Storage buckets `app-files` and `app-icons` are private (workspace blocks public buckets); read via signed URLs, uploads go under `<user_id>/` folder. Why: storage RLS keys ownership off the first path segment.
+- Download counts go through the `increment_downloads` security-definer RPC. Why: visitors can't update `apps` rows directly.
