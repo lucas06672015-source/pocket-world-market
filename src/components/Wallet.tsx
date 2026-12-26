@@ -50,7 +50,7 @@ export function Wallet(): React.JSX.Element | null {
             <div><dt className="text-sm text-muted-foreground">Créditos</dt><dd className="text-2xl font-bold" data-testid="wallet-credits">{wallet.isPending ? "…" : wallet.data.credits}</dd></div>
           </dl>
           <Button variant="outline" disabled={exchange.isPending || !canExchangePoints(wallet.data?.points ?? 0)} onClick={() => { exchange.mutate(); }}><ArrowRightLeft /> Trocar 100 pontos por 1 crédito</Button>
-          <p className="mt-3 text-xs text-muted-foreground">10 pontos pelo primeiro download de cada app de outra pessoa. Repetições e apps próprios não dão pontos.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Ganhe +10 pontos no primeiro download de cada app de outra pessoa. 100 pontos = 1 crédito. Repetições e apps próprios não dão pontos.</p>
         </>
       )}
     </section>
