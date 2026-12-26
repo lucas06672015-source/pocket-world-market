@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lojinha de apps global" },
+      { title: "Pocket World" },
       { name: "description", content: "Loja de jogos e apps APK feita pela comunidade" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lojinha de apps global" },
+      { property: "og:title", content: "Pocket World" },
       { property: "og:description", content: "Loja de jogos e apps APK feita pela comunidade" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
