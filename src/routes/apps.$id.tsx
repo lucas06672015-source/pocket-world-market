@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Wallet } from "@/components/Wallet";
-import { useServerFn } from "@tanstack/react-start";
-import { startAppDownload } from "@/lib/downloads.functions";
 import { isAndroidPackage } from "@/lib/files";
 
 export const Route = createFileRoute("/apps/$id")({
@@ -52,7 +50,6 @@ function AppPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const beginDownload = useServerFn(startAppDownload);
 
   if (app === null) {
     return null;
@@ -61,24 +58,50 @@ function AppPage() {
   const download = async () => {
     setBusy(true);
     try {
-      const data = await beginDownload({ data: { appId: app.id } });
+      // Client-side signed URL with the logged-in session (RLS allows reading published apps).
+      // This avoids the server function, which needs a service-role key that is not set
+      // on Cloudflare after the Supabase migration.
+      const signed = await supabase.storage.from("app-files").createSignedUrl(app.file_path, 600, { download: app.file_name });
+      if (signed.error !== null || !signed.data?.signedUrl) {
+        throw new Error("signed url failed");
+      }
       const link = document.createElement("a");
-      link.href = data.signedUrl;
-      link.download = data.fileName;
+      link.href = signed.data.signedUrl;
+      link.download = app.file_name;
       document.body.append(link);
       link.click();
       link.remove();
-      if (data.points > 0) {
-        toast.success(`Download iniciado: +${data.points} pontos!`);
+
+      let points = 0;
+      let historySaved = user === null;
+      if (user !== null) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const recorded: any = await supabase.rpc("record_verified_download", { _user_id: user.id, _app_id: app.id });
+        if (!recorded.error) {
+          points = typeof recorded.data === "number" ? recorded.data : 0;
+          historySaved = true;
+        } else {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const legacy: any = await supabase.rpc("reward_download", { _app_id: app.id });
+          if (!legacy.error) {
+            points = typeof legacy.data === "number" ? legacy.data : 0;
+            historySaved = true;
+          }
+        }
       }
-      if (!data.historySaved) {
-        toast.error("Download iniciado, mas o histórico não pôde ser salvo.");
+      if (points > 0) {
+        toast.success(`Download iniciado: +${points} pontos!`);
+      } else {
+        toast.success("Download iniciado!");
+      }
+      if (!historySaved) {
+        toast.error("Download iniciado, mas os pontos não foram salvos. Entre novamente e tente de novo.");
       }
       void qc.invalidateQueries({ queryKey: ["wallet"] });
       void qc.invalidateQueries({ queryKey: ["download-history"] });
       void qc.invalidateQueries({ queryKey: ["apps"] });
     } catch {
-      toast.error("Não foi possível baixar o arquivo.");
+      toast.error("Não foi possível baixar o arquivo. Tente de novo.");
     } finally {
       setBusy(false);
     }
