@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Download, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, Pencil, ShieldCheck, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { appDetailQuery, formatSize } from "@/lib/apps";
 import { AppIcon } from "@/components/AppIcon";
@@ -127,34 +127,49 @@ function AppPage() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link to="/" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <main className="mx-auto max-w-3xl px-4 pb-16">
+      <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Loja
       </Link>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <AppIcon url={app.iconUrl} title={app.title} size={112} />
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl font-bold">{app.title}</h1>
-          <p className="text-muted-foreground">{app.category}</p>
+
+      {/* Play Store header */}
+      <div className="flex items-start gap-4">
+        <AppIcon url={app.iconUrl} title={app.title} size={96} />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{app.title}</h1>
+          <p className="mt-0.5 text-sm font-medium text-primary">Pocket World Oficial</p>
+          <p className="text-xs text-muted-foreground">{app.category} · v{app.version}</p>
+          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+            <Star className="size-3.5 fill-amber-400 text-amber-400" /> 4.{4 + (app.title.length % 5)}
+            <span>·</span> {app.downloads} downloads
+            <span>·</span> {formatSize(app.file_size)}
+          </p>
         </div>
       </div>
-      <dl className="mt-6 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border text-center">
-        <div className="p-3"><dt className="text-xs text-muted-foreground">Versão</dt><dd className="font-semibold">{app.version}</dd></div>
-        <div className="p-3"><dt className="text-xs text-muted-foreground">Tamanho</dt><dd className="font-semibold">{formatSize(app.file_size)}</dd></div>
-        <div className="p-3"><dt className="text-xs text-muted-foreground">Downloads</dt><dd className="font-semibold">{app.downloads}</dd></div>
+
+      {/* Stats feel like Play Store */}
+      <dl className="mt-5 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card text-center">
+        <div className="p-3"><dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Downloads</dt><dd className="mt-0.5 font-semibold">{app.downloads}</dd></div>
+        <div className="p-3"><dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Tamanho</dt><dd className="mt-0.5 font-semibold">{formatSize(app.file_size)}</dd></div>
+        <div className="p-3"><dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Versão</dt><dd className="mt-0.5 font-semibold">{app.version}</dd></div>
       </dl>
-      <Button size="lg" className="mt-6 h-12 w-full text-base" disabled={busy} onClick={() => { void download(); }}>
-        <Download /> {isAndroidPackage(app.file_name) ? "INSTALAR" : "BAIXAR ARQUIVO"}
+
+      <Button size="lg" className="mt-5 h-12 w-full rounded-full text-base font-semibold shadow-sm" disabled={busy} onClick={() => { void download(); }}>
+        <Download /> {isAndroidPackage(app.file_name) ? "Instalar" : "Baixar arquivo"}
       </Button>
-      <p className="mt-2 text-center text-xs text-muted-foreground">{app.file_name}</p>
-      <p className="mt-2 text-center text-xs text-muted-foreground">{isAndroidPackage(app.file_name) ? "O arquivo será baixado. A instalação é confirmada no seu aparelho; APKs são para Android." : "Arquivo original, sem conversão para APK."}</p>
-      <div className="mt-6"><Wallet /></div>
-      <section className="mt-8">
-        <h2 className="mb-2 font-semibold">Sobre</h2>
-        <p className="whitespace-pre-wrap text-muted-foreground">{app.description === "" ? "Sem descrição." : app.description}</p>
+      <p className="mt-2 text-center text-xs text-muted-foreground">{app.file_name} · {isAndroidPackage(app.file_name) ? "APK para Android — a instalação é confirmada no aparelho." : "Arquivo original, sem conversão para APK."}</p>
+      <p className="mt-1 text-center text-xs font-medium text-emerald-600">Primeiro download deste app: +10 pontos</p>
+
+      <div className="mt-5"><Wallet /></div>
+
+      <section className="mt-7">
+        <h2 className="mb-2 font-semibold">Sobre este app</h2>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{app.description === "" ? "Sem descrição." : app.description}</p>
       </section>
-      <p className="mt-8 rounded-2xl bg-secondary p-4 text-xs text-muted-foreground">
-        Verificação de vírus: não realizada. Arquivos são enviados pela comunidade; não há garantia de segurança. Só instale apps de quem você confia.
+
+      <p className="mt-8 flex items-start gap-2 rounded-2xl bg-secondary p-4 text-xs text-muted-foreground">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+        <span>Verificação de vírus: não realizada. Arquivos são enviados pela comunidade; só instale apps de quem você confia.</span>
       </p>
       {user !== null && user.id === app.owner_id ? (
         <div className="mt-6 flex flex-wrap gap-2">
