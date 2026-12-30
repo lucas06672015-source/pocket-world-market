@@ -129,6 +129,14 @@ function Index() {
             </ul>
             <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" /> Apps enviados pela comunidade. Instale só o que você confia — a verificação de vírus não é realizada.</p>
           </section>
+
+          {/* Support message and button */}
+          <section className="mt-8 text-center">
+            <p className="text-sm text-muted-foreground mb-2">(OI SE VCS ENCONTRAREM ALGUM BUG OU PROBLEMA MANDE PARA A GENTEE PELO NOSSO SUPORTE)</p>
+            <a href="mailto:pocketworld.oficial@gmail.com?subject=Suporte%20Pocket%20World" className="inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow">
+              Suporte
+            </a>
+          </section>
         </>
       )}
     </main>
