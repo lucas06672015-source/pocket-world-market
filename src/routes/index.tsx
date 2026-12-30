@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Download, Search, Star, TrendingUp, Sparkles, ShieldCheck, ChevronRight } from "lucide-react";
+import { Download, Search, Star, TrendingUp, Sparkles, ShieldCheck, ChevronRight, Mail } from "lucide-react";
 import { appsListQuery, CATEGORIES, formatSize } from "@/lib/apps";
 import { AppIcon } from "@/components/AppIcon";
 import { Input } from "@/components/ui/input";
@@ -128,6 +128,17 @@ function Index() {
               ))}
             </ul>
             <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" /> Apps enviados pela comunidade. Instale só o que você confia — a verificação de vírus não é realizada.</p>
+
+            {/* Support message and button */}
+            <div className="mt-6 flex items-center gap-3 rounded-lg bg-card p-4 shadow-sm">
+              <Mail className="size-5 text-primary-foreground flex-shrink-0" />
+              <span className="text-sm text-primary-foreground">
+                (OI SE VCS ENCONTRAREM ALGUM BUG OU PROBLEMA MANDE PARA A GENTEE PELO NOSSO SUPORTE)
+              </span>
+              <a href="mailto:pocketworld.oficial@gmail.com?subject=Suporte%20Pocket%20World" className="ml-auto rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                Suporte
+              </a>
+            </div>
           </section>
         </>
       )}
