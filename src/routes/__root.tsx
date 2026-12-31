@@ -75,11 +75,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+/* ---------- Amigos Page ---------- */
+function AmigosComponent() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-2xl text-center">
+        <h1 className="text-4xl font-bold text-foreground mb-4">Sistema de Amigos</h1>
+        <p className="text-lg text-muted-foreground">
+          Bem-vindo ao seu painel de amigos! Aqui você pode gerenciar suas conexões,
+          visualizar solicitações pendentes e muito mais.
+        </p>
+        {/* Conteúdo adicional do sistema de amigos pode ser inserido aqui */}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Root Route ---------- */
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -94,11 +108,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap",
       },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -106,6 +120,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
+  // Adiciona a rota /amigos para evitar 404 no sistema de amigos
+  children: [
+    {
+      path: "amigos",
+      component: AmigosComponent,
+    },
+  ],
 });
 
 function RootShell({ children }: { children: ReactNode }) {
@@ -127,7 +148,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SiteHeader />
       <Outlet />
       <Toaster />
