@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Download, Search, Star, TrendingUp, Sparkles, ShieldCheck, ChevronRight } from "lucide-react";
+import { Download, Search, Star, TrendingUp, Sparkles, ShieldCheck, ChevronRight, UserPlus } from "lucide-react";
 import { appsListQuery, CATEGORIES, formatSize } from "@/lib/apps";
 import { AppIcon } from "@/components/AppIcon";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,9 @@ function Index() {
   const featured = useMemo(() => [...apps].sort((a, b) => b.downloads - a.downloads).slice(0, 6), [apps]);
   const heroApp = featured[0];
 
+  // Placeholder for friend requests count – replace with real data when available
+  const pendingFriendRequests = 3;
+
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20">
       {/* Hero / Play Store banner */}
@@ -62,6 +65,15 @@ function Index() {
       </section>
 
       <Wallet />
+
+      {/* Amigos - solicitações */}
+      <section className="mt-8 rounded-3xl border border-border bg-card p-6 text-center">
+        <h2 className="font-display text-lg font-bold mb-2">Amigos</h2>
+        <p className="text-sm mb-4">Você tem <span className="font-medium">{pendingFriendRequests}</span> solicitações pendentes.</p>
+        <Link to="/amigos" className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          <UserPlus className="size-4" /> Ver solicitações
+        </Link>
+      </section>
 
       {/* Categories */}
       <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2">
