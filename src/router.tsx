@@ -15,11 +15,12 @@ export const getRouter = () => {
     defaultPreloadStaleTime: 0,
   });
 
-  // Adiciona a rota de Amigos para evitar erro 404
+  // Adiciona a rota de Amigos como filho da raiz para evitar erro 404
   router.addRoute({
     id: "amigos",
     path: "/amigos",
     component: Amigos,
+    parentId: "root",
   });
 
   return router;
