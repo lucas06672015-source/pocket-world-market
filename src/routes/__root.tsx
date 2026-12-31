@@ -120,10 +120,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
-  // Adiciona a rota /amigos para evitar 404 no sistema de amigos
+  // Rota /amigos adicionada corretamente
   children: [
     {
-      path: "amigos",
+      path: "/amigos",
       component: AmigosComponent,
     },
   ],
